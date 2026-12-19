@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { MouseEvent } from "react";
 import { AuthFlow } from "@/components/auth/auth-flow";
@@ -7,6 +8,7 @@ import { AuthFlow } from "@/components/auth/auth-flow";
 const NAV_ITEMS = ["Nav 1", "Nav 2", "Nav 3", "Nav 4"] as const;
 
 export function LandingPage() {
+  const router = useRouter();
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [isNavOpen, setIsNavOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -20,6 +22,18 @@ export function LandingPage() {
   }, []);
 
   const closeAuth = useCallback(() => setIsAuthOpen(false), []);
+
+  /**
+   * Logging in or finishing onboarding opens the dashboard, which starts on Bookings. The modal stays open while the
+   * dashboard loads: navigation keeps this page on screen until the next one is ready, so closing the modal first
+   * would flash the landing page on a slow connection.
+   */
+  const completeAuth = useCallback(() => router.push("/bookings"), [router]);
+
+  // Fetch the dashboard while the creator signs in, so it opens straight away afterwards.
+  useEffect(() => {
+    if (isAuthOpen) router.prefetch("/bookings");
+  }, [isAuthOpen, router]);
 
   useEffect(() => {
     if (!isNavOpen) return;
@@ -174,7 +188,7 @@ export function LandingPage() {
           tabIndex={-1}
           className="auth-entry-dialog"
         >
-          <AuthFlow isActive={isAuthOpen} onComplete={closeAuth} />
+          <AuthFlow isActive={isAuthOpen} onComplete={completeAuth} />
         </div>
       </div>
     </main>
