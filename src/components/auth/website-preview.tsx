@@ -64,7 +64,7 @@ interface WebsitePreviewProps {
   username: string;
   photoUrl: string | null;
   photoZoom: number;
-  /** Both actions end onboarding. Figma's next screen (Dashboard) is not built yet. */
+  /** Both actions end onboarding and open the dashboard. */
   onFinish: () => void;
 }
 

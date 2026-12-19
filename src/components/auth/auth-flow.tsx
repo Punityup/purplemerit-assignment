@@ -24,7 +24,7 @@ const INVALID_EMAIL_ERROR = "Please enter a valid email address.";
 
 interface AuthFlowProps {
   isActive: boolean;
-  /** Called when the flow ends (log in, or finishing the website step). Figma's next screen, the Dashboard, is not built yet. */
+  /** Called when the flow ends (log in, or finishing the website step); the landing page then opens the dashboard. */
   onComplete: () => void;
 }
 
